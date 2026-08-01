@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hustle & Heart — Reel Maker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink:#15131A;
+  --cream:#FBF3EA;
+  --ember:#FF5A2E;
+  --rose:#E8927C;
+  --gold:#F0B429;
+  --line:#2A2730;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:var(--ink);
+  color:var(--cream);
+  min-height:100vh;
+  display:flex;
+  flex-wrap:wrap;
+}
+.panel{
+  width:340px;
+  padding:32px 28px;
+  border-right:1px solid var(--line);
+  flex-shrink:0;
+}
+.brand{
+  font-family:'Archivo Black',sans-serif;
+  font-size:20px;
+  letter-spacing:0.5px;
+  margin-bottom:4px;
+}
+.brand span{color:var(--ember);}
+.tagline{
+  font-size:12px;
+  color:#948E9C;
+  margin-bottom:28px;
+}
+label{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  color:#948E9C;
+  margin:20px 0 8px;
+}
+textarea, input[type=text], select, input[type=file]{
+  width:100%;
+  background:#1F1C25;
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:var(--cream);
+  padding:12px;
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  resize:vertical;
+}
+textarea{min-height:80px;}
+textarea:focus, input:focus, select:focus{outline:none;border-color:var(--gold);}
+
+.dial-labels{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  margin-top:20px;
+}
+.dial-labels .hustle{color:var(--ember);}
+.dial-labels .heart{color:var(--rose);}
+input[type=range]{
+  width:100%;
+  margin-top:8px;
+  -webkit-appearance:none;
+  height:6px;
+  border-radius:3px;
+  background:linear-gradient(90deg, var(--ember), var(--gold), var(--rose));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--cream);
+  border:3px solid var(--ink);
+  cursor:pointer;
+  box-shadow:0 0 0 1px var(--line);
+}
+
+.row{display:flex;gap:8px;}
+.row button{
+  flex:1;
+  padding:10px;
+  background:#1F1C25;
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:#948E9C;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.row button.active{
+  border-color:var(--gold);
+  color:var(--gold);
+  background:#26202A;
+}
+
+.action-btn{
+  margin-top:16px;
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:8px;
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+  letter-spacing:0.3px;
+}
+#previewBtn{
+  background:#1F1C25;
+  border:1px solid var(--gold);
+  color:var(--gold);
+}
+#recordBtn{
+  background:var(--gold);
+  color:var(--ink);
+}
+#recordBtn:disabled, #previewBtn:disabled{
+  opacity:0.5;
+  cursor:default;
+}
+.status{
+  margin-top:12px;
+  font-size:12px;
+  color:#948E9C;
+  line-height:1.5;
+}
+.note{
+  margin-top:24px;
+  padding:12px;
+  background:#1F1C25;
+  border-radius:8px;
+  font-size:11.5px;
+  color:#948E9C;
+  line-height:1.5;
+}
+
+.preview-wrap{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+  min-width:320px;
+}
+canvas{
+  max-width:100%;
+  max-height:80vh;
+  border-radius:4px;
+  box-shadow:0 30px 60px rgba(0,0,0,0.5);
+  background:#000;
+}
+
+@media(max-width:720px){
+  .panel{width:100%;border-right:none;border-bottom:1px solid var(--line);}
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="brand">HUSTLE <span>&</span> HEART</div>
+  <div class="tagline">Reel maker — animated quote video</div>
+
+  <label for="quote">Quote</label>
+  <textarea id="quote">Discipline is choosing what you want most over what you want now.</textarea>
+
+  <label>Vibe</label>
+  <div class="dial-labels">
+    <span class="hustle">HUSTLE</span>
+    <span class="heart">HEART</span>
+  </div>
+  <input id="vibe" type="range" min="0" max="100" value="30">
+
+  <label>Format</label>
+  <div class="row">
+    <button id="fmtStory" class="active">Story 1080×1920</button>
+    <button id="fmtSquare">Square 1080</button>
+  </div>
+
+  <label>Duration</label>
+  <div class="row">
+    <button id="dur5" class="active">5s</button>
+    <button id="dur8">8s</button>
+    <button id="dur10">10s</button>
+  </div>
+
+  <label for="audio">Background music (optional)</label>
+  <input id="audio" type="file" accept="audio/*">
+
+  <button class="action-btn" id="previewBtn">Preview animation</button>
+  <button class="action-btn" id="recordBtn">Record & download video</button>
+  <div class="status" id="status"></div>
+
+  <div class="note">
+    If the video doesn't save automatically on your phone: tap <b>Preview</b>, then use your phone's built-in <b>screen recorder</b> while it plays. That always works, regardless of browser restrictions, and gives you a clean result.
+  </div>
+</div>
+
+<div class="preview-wrap">
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const quoteEl = document.getElementById('quote');
+const vibeEl = document.getElementById('vibe');
+const audioEl = document.getElementById('audio');
+const fmtStory = document.getElementById('fmtStory');
+const fmtSquare = document.getElementById('fmtSquare');
+const dur5 = document.getElementById('dur5');
+const dur8 = document.getElementById('dur8');
+const dur10 = document.getElementById('dur10');
+const previewBtn = document.getElementById('previewBtn');
+const recordBtn = document.getElementById('recordBtn');
+const statusEl = document.getElementById('status');
+
+let format = 'story';
+let duration = 5;
+let audioFile = null;
+let animHandle = null;
+let isRecording = false;
+
+const SIZES = { square: [1080, 1080], story: [1080, 1920] };
+
+function lerp(a,b,t){ return a + (b-a)*t; }
+function hexToRgb(hex){ const n = parseInt(hex.slice(1),16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function lerpColor(h1,h2,t){
+  const c1=hexToRgb(h1), c2=hexToRgb(h2);
+  return `rgb(${Math.round(lerp(c1.r,c2.r,t))},${Math.round(lerp(c1.g,c2.g,t))},${Math.round(lerp(c1.b,c2.b,t))})`;
+}
+function wrapText(text, maxWidth, font){
+  ctx.font = font;
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for(const w of words){
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+// easing
+function easeOutCubic(x){ return 1 - Math.pow(1-x, 3); }
+function easeInCubic(x){ return x*x*x; }
+
+function renderFrame(progress){
+  // progress: 0 to 1 across the whole clip
+  const [w, h] = SIZES[format];
+  canvas.width = w; canvas.height = h;
+
+  const t = vibeEl.value / 100;
+  const quote = quoteEl.value.trim() || 'Your words go here.';
+
+  const HUSTLE_BG='#15131A', HEART_BG='#FBF3EA';
+  const HUSTLE_ACCENT='#FF5A2E', HEART_ACCENT='#E8927C';
+  const HUSTLE_TEXT='#FBF3EA', HEART_TEXT='#211A1D';
+
+  const bg = lerpColor(HUSTLE_BG, HEART_BG, t);
+  const accent = lerpColor(HUSTLE_ACCENT, HEART_ACCENT, t);
+  const textColor = lerpColor(HUSTLE_TEXT, HEART_TEXT, t);
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,w,h);
+
+  // drifting glow (heart) / grain flicker (hustle), animated over time
+  const drift = Math.sin(progress * Math.PI * 2) * 40;
+  const glowAlpha = t * 0.35;
+  if(glowAlpha > 0.005){
+    ctx.save();
+    ctx.globalAlpha = glowAlpha;
+    const grad = ctx.createRadialGradient(w*0.8+drift, h*0.15, 0, w*0.8+drift, h*0.15, w*0.6);
+    grad.addColorStop(0, HEART_ACCENT);
+    grad.addColorStop(1, 'rgba(232,146,124,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  }
+  const gritAlpha = (1-t) * 0.10;
+  if(gritAlpha > 0.005){
+    ctx.save();
+    ctx.globalAlpha = gritAlpha;
+    ctx.fillStyle = '#FFFFFF';
+    const seedShift = Math.floor(progress * 12);
+    for(let i=0;i<260;i++){
+      const x = ((i*137.5)+seedShift*7) % w;
+      const y = ((i*91.3)+seedShift*5) % h;
+      ctx.fillRect(x,y,2,2);
+    }
+    ctx.restore();
+  }
+
+  // divider mark
+  const markX = w/2, markY = h*0.26;
+  ctx.save();
+  ctx.translate(markX, markY);
+  ctx.fillStyle = accent;
+  const barAlpha = 1-t, circAlpha = t;
+  if(barAlpha > 0.02){ ctx.save(); ctx.globalAlpha = barAlpha; ctx.rotate(-0.35); ctx.fillRect(-70,-5,140,10); ctx.restore(); }
+  if(circAlpha > 0.02){ ctx.save(); ctx.globalAlpha = circAlpha; ctx.beginPath(); ctx.arc(0,0,8,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+
+  // text entrance/exit animation
+  const inEnd = 0.18, outStart = 0.88;
+  let textAlpha, textScale, textY;
+  if(progress < inEnd){
+    const p = easeOutCubic(progress/inEnd);
+    textAlpha = p; textScale = 0.92 + 0.08*p; textY = 20*(1-p);
+  } else if(progress > outStart){
+    const p = easeInCubic((progress-outStart)/(1-outStart));
+    textAlpha = 1-p; textScale = 1; textY = -10*p;
+  } else {
+    textAlpha = 1; textScale = 1; textY = 0;
+  }
+
+  const maxWidth = w * 0.78;
+  const baseSize = w * 0.075;
+  const hustleFont = `700 ${baseSize}px 'Archivo Black', sans-serif`;
+  const heartFont = `italic 500 ${baseSize*0.95}px 'Fraunces', serif`;
+  const hustleLines = wrapText(quote.toUpperCase(), maxWidth, hustleFont);
+  const heartLines = wrapText(quote, maxWidth, heartFont);
+  const lineHeight = baseSize * 1.22;
+  const totalHeight = Math.max(hustleLines.length, heartLines.length) * lineHeight;
+  const startY = h/2 - totalHeight/2 + lineHeight*0.4 + textY;
+
+  ctx.save();
+  ctx.translate(w/2, h/2);
+  ctx.scale(textScale, textScale);
+  ctx.translate(-w/2, -h/2);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = textColor;
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.08, (1-t)) * textAlpha;
+  ctx.font = hustleFont;
+  hustleLines.forEach((line,i)=> ctx.fillText(line, w/2, startY + i*lineHeight));
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.08, t) * textAlpha;
+  ctx.font = heartFont;
+  heartLines.forEach((line,i)=> ctx.fillText(line, w/2, startY + i*lineHeight));
+  ctx.restore();
+
+  ctx.restore();
+
+  // wordmark
+  ctx.save();
+  ctx.font = `700 ${w*0.018}px 'Inter', sans-serif`;
+  ctx.fillStyle = textColor;
+  ctx.globalAlpha = 0.55;
+  ctx.textAlign = 'center';
+  ctx.fillText('HUSTLE  &  HEART', w/2, h - h*0.05);
+  ctx.restore();
+}
+
+function playAnimation(onFrame, onDone){
+  const startTime = performance.now();
+  function step(now){
+    const elapsed = (now - startTime) / 1000;
+    const progress = Math.min(elapsed / duration, 1);
+    renderFrame(progress);
+    if(onFrame) onFrame(progress);
+    if(progress < 1){
+      animHandle = requestAnimationFrame(step);
+    } else {
+      if(onDone) onDone();
+    }
+  }
+  animHandle = requestAnimationFrame(step);
+}
+
+previewBtn.addEventListener('click', () => {
+  if(animHandle) cancelAnimationFrame(animHandle);
+  statusEl.textContent = 'Playing preview…';
+  playAnimation(null, () => { statusEl.textContent = 'Preview finished.'; });
+});
+
+function setFormat(f){
+  format = f;
+  fmtStory.classList.toggle('active', f==='story');
+  fmtSquare.classList.toggle('active', f==='square');
+  renderFrame(0);
+}
+function setDuration(d, btn){
+  duration = d;
+  [dur5,dur8,dur10].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+fmtStory.addEventListener('click', ()=>setFormat('story'));
+fmtSquare.addEventListener('click', ()=>setFormat('square'));
+dur5.addEventListener('click', ()=>setDuration(5,dur5));
+dur8.addEventListener('click', ()=>setDuration(8,dur8));
+dur10.addEventListener('click', ()=>setDuration(10,dur10));
+quoteEl.addEventListener('input', ()=>renderFrame(0));
+vibeEl.addEventListener('input', ()=>renderFrame(0));
+audioEl.addEventListener('change', (e)=>{ audioFile = e.target.files[0] || null; });
+
+recordBtn.addEventListener('click', async () => {
+  if(isRecording) return;
+  if(typeof MediaRecorder === 'undefined'){
+    statusEl.textContent = "This browser can't record video. Use Preview + your phone's screen recorder instead.";
+    return;
+  }
+
+  isRecording = true;
+  recordBtn.disabled = true;
+  previewBtn.disabled = true;
+  statusEl.textContent = 'Recording…';
+
+  const stream = canvas.captureStream(30);
+  let audioCtx = null, audioEl2 = null;
+
+  if(audioFile){
+    try{
+      audioEl2 = new Audio(URL.createObjectURL(audioFile));
+      audioEl2.crossOrigin = 'anonymous';
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaElementSource(audioEl2);
+      const dest = audioCtx.createMediaStreamDestination();
+      src.connect(dest);
+      dest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+    } catch(e){
+      statusEl.textContent = 'Could not attach audio, recording video only…';
+    }
+  }
+
+  let mimeType = 'video/webm;codecs=vp9';
+  if(!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+
+  const recorder = new MediaRecorder(stream, { mimeType });
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if(e.data.size > 0) chunks.push(e.data); };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+
+    try {
+      const link = document.createElement('a');
+      link.download = `hustle-heart-reel-${Date.now()}.webm`;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch(e) {}
+
+    const existing = document.getElementById('videoFallback');
+    if(existing) existing.remove();
+    const video = document.createElement('video');
+    video.id = 'videoFallback';
+    video.src = url;
+    video.controls = true;
+    video.style.maxWidth = '100%';
+    video.style.marginTop = '16px';
+    video.style.borderRadius = '8px';
+    recordBtn.insertAdjacentElement('afterend', video);
+
+    statusEl.textContent = "If it didn't save automatically: tap and hold the video above and choose Save/Download. Note: it saves as .webm — if your platform needs .mp4, run it through a free converter like CloudConvert first.";
+    isRecording = false;
+    recordBtn.disabled = false;
+    previewBtn.disabled = false;
+    if(audioCtx) audioCtx.close();
+  };
+
+  recorder.start();
+  if(audioEl2){ audioEl2.currentTime = 0; audioEl2.play().catch(()=>{}); }
+  playAnimation(null, () => {
+    setTimeout(() => recorder.stop(), 100);
+    if(audioEl2) audioEl2.pause();
+  });
+});
+
+document.fonts.ready.then(() => renderFrame(0));
+setTimeout(() => renderFrame(0), 300);
+</script>
+</body>
+</html>
